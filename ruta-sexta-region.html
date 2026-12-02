@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="light"/>
+<title>Ruta de terreno · Región de O’Higgins</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<style>
+:root{--ink:#13232c;--muted:#687882;--green:#167a66;--pale:#e8f4ef;--border:#dfe8e8;--white:#fff;--amber:#a86400;--bg:#f5f7f6}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top{background:#103d36;color:white;padding:27px max(20px,calc((100vw - 1160px)/2));}
+.top small{display:block;color:#afded0;font-weight:700;letter-spacing:.12em;font-size:11px;text-transform:uppercase}.top h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;margin:4px 0 5px}.top p{color:#e2ede9;margin:0;max-width:850px}
+.shell{max-width:1200px;margin:23px auto;padding:0 20px 45px}.cols{display:grid;grid-template-columns:380px 1fr;gap:18px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:15px;overflow:hidden;box-shadow:0 2px 15px #143b340b}
+.title{font-weight:750;font-size:17px;letter-spacing:-.018em;margin:0}.panelHead{padding:18px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.sub{font-size:12px;color:var(--muted);margin:0 0 2px}
+.stops{padding:0 18px 12px}.stop{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);align-items:flex-start}.stop:last-child{border:none}
+.dot{width:29px;height:29px;border-radius:50%;background:#d6e8e2;color:#175849;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.stop strong{font-size:14px;display:block}.stop small{display:block;color:var(--muted);font-size:12px;line-height:1.3;margin-top:3px}.stop a{font-size:12px;color:var(--green);text-decoration:none}.stop a:hover{text-decoration:underline}
+.status{font-size:11px;font-weight:700;display:inline-block;margin-top:5px;border-radius:999px;padding:2px 9px;background:#eff1f1;color:#697b7f}.status.ok{background:#e6f7ed;color:#096c40}.status.err{background:#fff1dc;color:#965d00}
+.actions{display:flex;flex-wrap:wrap;gap:9px;padding:0 18px 18px}.btn{appearance:none;border:0;background:var(--green);color:white;cursor:pointer;border-radius:9px;padding:12px 15px;font-weight:750;font-size:13px;display:inline-flex;justify-content:center;align-items:center;text-decoration:none;gap:7px}.btn.secondary{background:#e9f1ef;color:#11624f}.btn:disabled{opacity:.4;cursor:not-allowed}
+#map{height:420px;width:100%;background:#e6f1ed}.placeholder{display:flex;align-items:center;justify-content:center;height:420px;text-align:center;padding:30px;color:#667980}
+.metricWrap{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 18px 16px;gap:8px}.metric{border:1px solid var(--border);border-radius:9px;padding:11px 10px}.metric span{display:block;color:#678087;font-size:11px}.metric strong{font-size:20px;letter-spacing:-.04em}.notice{background:#f3f7f4;padding:14px 18px;font-size:13px;color:#43595c;border-top:1px solid var(--border)}
+.order{padding:0 20px 18px}.orderList{margin:0;padding-left:24px}.orderList li{padding:7px 0}.orderList span{color:var(--muted);font-size:12px;display:block}
+#progress{font-size:12px;color:#6a7881;padding:0 18px 8px;min-height:30px}.warn{color:var(--amber)} .oktxt{color:var(--green)}
+.footer{font-size:12px;color:#77858a;margin-top:15px}
+@media(max-width:880px){.cols{grid-template-columns:1fr}.top{padding:23px 20px}.metricWrap{grid-template-columns:repeat(3,1fr)}#map,.placeholder{height:330px}}
+@media print{body{background:white}.top{background:white;color:#122c28;padding:12px 10px}.top p{color:#435654}.shell{margin:0;padding:0}.btn,#progress{display:none!important}.cols{grid-template-columns:36% 64%;gap:10px}.panel{box-shadow:none}#map{height:380px}.footer{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><small>Planificación de terreno / VI Región de Chile</small><h1>Ruta circular de inspección</h1><p>Inicio y término en el primer enlace. Cinco ubicaciones adicionales de Google Maps y la intersección de 21 de Mayo con Domeyko, Santa Cruz. El orden se calcula con distancias viales cuando el servicio de rutas está disponible.</p></header>
+<main class="shell"><div class="cols">
+<section class="panel"><div class="panelHead"><div><p class="sub">7 lugares · 6 visitas</p><h2 class="title">Ubicaciones</h2></div></div><div id="progress">Preparando resolución de enlaces…</div><div id="stops" class="stops"></div><div class="actions"><button class="btn" id="resolveBtn">↻ Calcular ruta</button><button class="btn secondary" id="printBtn">Imprimir</button></div></section>
+<section class="panel"><div class="panelHead"><div><p class="sub">Recorrido</p><h2 class="title">Mapa y orden recomendado</h2></div><a id="mapsBtn" class="btn" style="display:none" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a></div>
+<div id="map"><div class="placeholder">El mapa aparecerá cuando se recuperen los puntos de Google Maps.<br/>Se intenta automáticamente al abrir el archivo.</div></div>
+<div class="metricWrap"><div class="metric"><span>Distancia</span><strong id="distance">—</strong></div><div class="metric"><span>Conducción</span><strong id="duration">—</strong></div><div class="metric"><span>Paradas resueltas</span><strong id="count">0 / 7</strong></div></div>
+<div id="routeOrder" class="order"></div><div class="notice" id="notice">La duración no incluye el tiempo de trabajo en cada parada, peajes ni eventuales congestiones.</div></section>
+</div><div class="footer">Fuente de los puntos: los enlaces entregados por el usuario. Resolución: API pública de Map Unshortener; rutas viales: OSRM/OpenStreetMap. Los servicios son externos y requieren conexión a Internet. Antes de salir, comprueba el orden y la ubicación exacta de cada parada en Google Maps.</div></main>
+<script>
+'use strict';
+const data = [
+  {id:'inicio',title:'Inicio y término',short:'https://maps.app.goo.gl/63HyyjsohfSLdMej8'},
+  {id:'p1',title:'Punto 1',short:'https://maps.app.goo.gl/tJ4QDT12gwpV4nuj9'},
+  {id:'p2',title:'Punto 2',short:'https://maps.app.goo.gl/ZrZKAvzjaRXaKWhs7'},
+  {id:'p3',title:'Punto 3',short:'https://maps.app.goo.gl/5CkFfgCEEtGF4K2Q7'},
+  {id:'p4',title:'Punto 4',short:'https://maps.app.goo.gl/MpxnXpFubVcKQhSn7'},
+  {id:'p5',title:'Punto 5',short:'https://maps.app.goo.gl/gsgB5MtvFTHCJF9U9'},
+  {id:'cruce',title:'21 de Mayo con Domeyko',name:'Intersección 21 de Mayo / Domeyko, Santa Cruz',short:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('21 de Mayo con Domeyko, Santa Cruz, Chile')}
+];
+const $ = s => document.querySelector(s);
+let markers = [], leafletMap = null;
+const htmlEscape = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function updateStops(){
+ $('#stops').innerHTML = data.map((p,i)=>`<div class="stop"><div class="dot">${i===0?'A':i}</div><div><strong>${htmlEscape(p.name||p.title)}</strong><small>${i===0?'Origen y retorno':i===6?'Cruce de calles · Santa Cruz':p.short.replace('https://','')}</small><a href="${p.short}" target="_blank" rel="noopener noreferrer">Ver ubicación original ↗</a><div><span class="status ${p.lat!==undefined?'ok':p.error?'err':''}">${p.lat!==undefined?'Ubicación identificada':p.error||'Sin comprobar'}</span></div></div></div>`).join('');
+ $('#count').textContent = data.filter(p=>p.lat!==undefined).length+'/7';
+}
+function progress(s,cls=''){const e=$('#progress');e.textContent=s;e.className=cls;}
+async function getJSON(url,timeout=15500){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:'no-store',headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(t);}}
+function findCoord(obj){
+ if(!obj || typeof obj!=='object')return null;
+ const a=Number(obj.lat??obj.latitude),b=Number(obj.long??obj.lng??obj.lon??obj.longitude);
+ if(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180)return {lat:a,lon:b,name:obj.name||obj.title||obj.display_name,full:obj.full_link||obj.url};
+ if(Array.isArray(obj)){for(const x of obj){const v=findCoord(x);if(v)return v;}}
+ for(const key of ['result','location','data','place','places','results','points'])if(obj[key]){const v=findCoord(obj[key]);if(v)return v;}
+ return null;
+}
+async function resolveShort(p){
+ const api1='https://mapu.retiolus.net/unshortener?link='+encodeURIComponent(p.short);
+ const api2='https://maps2location.fyi/resolve.php?url='+encodeURIComponent(p.short);
+ let errs=[];
+ for(const url of [api1,api2]){try{const r=await getJSON(url);const c=findCoord(r);if(c)return c;errs.push('Sin coordenadas');}catch(e){errs.push(e.message);}}
+ throw new Error('No se pudo resolver desde este navegador ('+errs.slice(0,2).join(', ')+')');
+}
+// OpenStreetMap roads: calculate the exact shared node between the two street ways.
+async function resolveCross(){
+ const q='[out:json][timeout:22];(way["highway"]["name"~"^21 de Mayo$",i](around:4500,-34.638,-71.366);way["highway"]["name"~"^Domeyko$",i](around:4500,-34.638,-71.366););out geom;';
+ const servers=['https://overpass.kumi.systems/api/interpreter?data=','https://overpass-api.de/api/interpreter?data='];
+ for(const base of servers){try{
+  const r=await getJSON(base+encodeURIComponent(q),26000);
+  const ways=(r.elements||[]).filter(x=>x.type==='way'&&x.geometry);
+  const x=ways.filter(w=>/^21 de mayo$/i.test(w.tags?.name||''));
+  const y=ways.filter(w=>/^domeyko$/i.test(w.tags?.name||''));
+  for(const a of x)for(const b of y){const ids=new Map((a.nodes||[]).map((v,i)=>[v,a.geometry[i]]));for(const id of (b.nodes||[])){if(ids.has(id)){const v=ids.get(id);return {lat:v.lat,lon:v.lon,name:'21 de Mayo con Domeyko, Santa Cruz (cruce vial confirmado)'};}}}
+ }catch(e){} }
+ // Fallback search may return a street midpoint, never label it as exact crossing.
+ const queries=['21 de Mayo & Domeyko, Santa Cruz, Chile','21 de Mayo con Domeyko, Santa Cruz, Chile'];
+ for(const q of queries){try{const r=await getJSON('https://mapu.retiolus.net/search?q='+encodeURIComponent(q)+'&lang=es',13000);const c=findCoord(r);if(c){c.name='Cercanía de 21 de Mayo y Domeyko (verificar cruce)';c.approx=true;return c;}}catch(e){}}
+ throw new Error('No se pudo localizar el cruce automáticamente');
+}
+function radians(x){return x*Math.PI/180;}
+function hav(a,b){const dLat=radians(b.lat-a.lat),dLon=radians(b.lon-a.lon);const h=Math.sin(dLat/2)**2+Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*Math.sin(dLon/2)**2;return 2*6371e3*Math.asin(Math.min(1,Math.sqrt(h)));}
+async function getMatrix(points){
+ const coords=points.map(p=>p.lon+','+p.lat).join(';');
+ try{const r=await getJSON('https://router.project-osrm.org/table/v1/driving/'+coords+'?annotations=distance,duration',18000);
+  if(r.code!=='Ok'||!Array.isArray(r.distances)||r.distances.some(row=>row.some(v=>v===null)))throw new Error('Matriz sin conectividad');
+  return {distance:r.distances,duration:r.durations,real:true};
+ }catch(e){return {distance:points.map(a=>points.map(b=>hav(a,b))),real:false};}
+}
+function optimize(matrix){
+ const n=matrix.length,others=Array.from({length:n-1},(_,i)=>i+1);
+ let best=Infinity,bestOrder=[];
+ function dfs(path,unused,cost){if(cost>=best)return;if(!unused.length){const total=cost+matrix[path.at(-1)][0];if(total<best){best=total;bestOrder=[0,...path.slice(1),0];}return;}
+   for(let j=0;j<unused.length;j++){const next=unused[j];dfs([...path,next],unused.filter((_,k)=>k!==j),cost+matrix[path.at(-1)][next]);}}
+ dfs([0],others,0);return {order:bestOrder,distance:best};
+}
+function googleLink(ordered){const o=ordered[0],mid=ordered.slice(1,-1);const q=new URLSearchParams({api:'1',origin:`${o.lat},${o.lon}`,destination:`${o.lat},${o.lon}`,waypoints:mid.map(p=>`${p.lat},${p.lon}`).join('|'),travelmode:'driving'});return 'https://www.google.com/maps/dir/?'+q.toString();}
+function googlePath(ordered){return 'https://www.google.com/maps/dir/'+ordered.map(p=>encodeURIComponent(p.lat+','+p.lon)).join('/')+'/';}
+async function showMap(ordered){
+ if(!window.L){$('#map').innerHTML='<div class="placeholder">No se pudo cargar el mapa. La lista y el enlace de Google Maps siguen disponibles.</div>';return;}
+ if(leafletMap){leafletMap.remove();leafletMap=null;}
+ $('#map').innerHTML='';leafletMap=L.map('map',{scrollWheelZoom:false}).setView([-34.64,-71.4],9);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(leafletMap);
+ const bounds=[];
+ ordered.slice(0,-1).forEach((p,i)=>{bounds.push([p.lat,p.lon]);const color=i===0?'#123f38':'#158164',h='<div style="background:'+color+';color:white;line-height:31px;text-align:center;border-radius:50%;font:700 13px/31px sans-serif;border:2px solid white;box-shadow:0 2px 9px #0003;width:34px;height:34px">'+(i||'A')+'</div>';
+ const icon=L.divIcon({className:'',html:h,iconSize:[34,34],iconAnchor:[17,17]});L.marker([p.lat,p.lon],{icon}).addTo(leafletMap).bindPopup('<strong>'+htmlEscape(i===0?'Inicio y término':p.name||p.title)+'</strong>');});
+ leafletMap.fitBounds(bounds,{padding:[40,40],maxZoom:12});
+ try{const cs=ordered.map(p=>p.lon+','+p.lat).join(';');const r=await getJSON('https://router.project-osrm.org/route/v1/driving/'+cs+'?overview=full&geometries=geojson',18000);if(r.routes?.[0]?.geometry)L.geoJSON(r.routes[0].geometry,{style:{color:'#12836f',weight:5,opacity:.8}}).addTo(leafletMap);}catch(e){L.polyline(ordered.map(p=>[p.lat,p.lon]),{color:'#b8c7bf',dashArray:'6,6'}).addTo(leafletMap);}
+}
+function fmtTime(s){return Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min';}
+async function buildRoute(){const valid=data.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon));
+ if(!data[0].lat||valid.length<2){progress('No hay suficientes coordenadas para calcular el recorrido.','warn');return;}
+ const m=await getMatrix(valid),r=optimize(m.distance),ordered=r.order.map(i=>valid[i]);
+ $('#distance').textContent=m.real?(r.distance/1000).toFixed(1)+' km':(r.distance/1000).toFixed(1)+' km*';
+ const seconds=m.real?r.order.slice(0,-1).reduce((s,j,k)=>s+m.duration[j][r.order[k+1]],0):null;
+ $('#duration').textContent=seconds!=null?fmtTime(seconds):'No disponible';
+ const unresolved=data.filter(p=>!Number.isFinite(p.lat));
+ $('#notice').textContent=(m.real?'Distancias viales estimadas con datos OSRM/OpenStreetMap.':'* Distancias en línea recta, NO equivalen a kilómetros por carretera. No hay estimación fiable de conducción.')+' El tiempo no incluye visitas, peajes ni congestión.'+(unresolved.length?' Atención: faltan '+unresolved.map(p=>p.title).join(', ')+'. La ruta mostrada es parcial.':'')+(data.some(p=>p.approx)?' El punto 21 de Mayo/Domeyko requiere comprobación del cruce exacto.':'');
+ $('#routeOrder').innerHTML='<h3 style="font-size:16px;margin:0 0 10px">Orden calculado'+(unresolved.length?' (parcial)':'')+'</h3><ol class="orderList">'+ordered.slice(0,-1).map((p,i)=>'<li><strong>'+htmlEscape(i===0?'SALIDA · '+(p.name||p.title):p.name||p.title)+'</strong><span>'+((i===0)?'Inicio':m.real?((m.distance[r.order[i-1]][r.order[i]]/1000).toFixed(1)+' km desde la parada anterior'):'Ubicación confirmada')+'</span></li>').join('')+'<li><strong>REGRESO · '+htmlEscape(ordered[0].name||ordered[0].title)+'</strong><span>Se regresa al punto de origen</span></li></ol>';
+ const maps=$('#mapsBtn');maps.style.display='inline-flex';maps.href=googleLink(ordered);maps.title='Ruta en Google Maps. Revisa que todas las paradas aparezcan antes de iniciar.';
+ if(unresolved.length){maps.textContent='Abrir ruta parcial ↗';progress('Faltan '+unresolved.length+' ubicaciones: recorrido parcial generado.','warn');}
+ else {maps.textContent='Abrir en Google Maps ↗';progress('Ruta calculada con '+valid.length+' lugares y regreso al origen.','oktxt');}
+ await showMap(ordered);
+}
+async function run(){const b=$('#resolveBtn');b.disabled=true;data.forEach(p=>{delete p.lat;delete p.lon;delete p.error;if(p.id!=='cruce')delete p.name;});
+ updateStops();progress('Resolviendo los enlaces de Google Maps…');$('#mapsBtn').style.display='none';
+ const tasks=data.map(async p=>{try{const c=p.id==='cruce'?await resolveCross():await resolveShort(p);p.lat=c.lat;p.lon=c.lon;p.name=c.name||p.name||p.title;p.approx=!!c.approx;}catch(e){p.error='Sin resolver';}finally{updateStops();progress('Identificados '+data.filter(p=>p.lat!==undefined).length+' de '+data.length+' lugares…');}});
+ await Promise.all(tasks);await buildRoute();b.disabled=false;
+}
+$('#resolveBtn').addEventListener('click',run);$('#printBtn').addEventListener('click',()=>window.print());updateStops();run();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</body></html>
