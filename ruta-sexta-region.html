@@ -29,31 +29,53 @@
 </style>
 </head>
 <body>
-<header class="top"><small>Planificación de terreno / VI Región de Chile</small><h1>Ruta circular de inspección</h1><p>Inicio y término en el primer enlace. Cinco ubicaciones adicionales de Google Maps y la intersección de 21 de Mayo con Domeyko, Santa Cruz. El orden se calcula con distancias viales cuando el servicio de rutas está disponible.</p></header>
+<header class="top"><small>Planificación de terreno / VI Región de Chile</small><h1>Ruta circular de inspección</h1><p>Inicio y término en el primer enlace. 27 ubicaciones adicionales de Google Maps y la intersección de 21 de Mayo con Domeyko, Santa Cruz. El orden se calcula con distancias viales cuando el servicio de rutas está disponible.</p></header>
 <main class="shell"><div class="cols">
-<section class="panel"><div class="panelHead"><div><p class="sub">7 lugares · 6 visitas</p><h2 class="title">Ubicaciones</h2></div></div><div id="progress">Preparando resolución de enlaces…</div><div id="stops" class="stops"></div><div class="actions"><button class="btn" id="resolveBtn">↻ Calcular ruta</button><button class="btn secondary" id="printBtn">Imprimir</button></div></section>
+<section class="panel"><div class="panelHead"><div><p class="sub">29 lugares · 28 visitas</p><h2 class="title">Ubicaciones</h2></div></div><div id="progress">Preparando resolución de enlaces…</div><div id="stops" class="stops"></div><div class="actions"><button class="btn" id="resolveBtn">↻ Calcular ruta</button><button class="btn secondary" id="printBtn">Imprimir</button></div></section>
 <section class="panel"><div class="panelHead"><div><p class="sub">Recorrido</p><h2 class="title">Mapa y orden recomendado</h2></div><a id="mapsBtn" class="btn" style="display:none" target="_blank" rel="noopener noreferrer">Abrir en Google Maps ↗</a></div>
 <div id="map"><div class="placeholder">El mapa aparecerá cuando se recuperen los puntos de Google Maps.<br/>Se intenta automáticamente al abrir el archivo.</div></div>
-<div class="metricWrap"><div class="metric"><span>Distancia</span><strong id="distance">—</strong></div><div class="metric"><span>Conducción</span><strong id="duration">—</strong></div><div class="metric"><span>Paradas resueltas</span><strong id="count">0 / 7</strong></div></div>
+<div class="metricWrap"><div class="metric"><span>Distancia</span><strong id="distance">—</strong></div><div class="metric"><span>Conducción</span><strong id="duration">—</strong></div><div class="metric"><span>Paradas resueltas</span><strong id="count">0 / 29</strong></div></div>
 <div id="routeOrder" class="order"></div><div class="notice" id="notice">La duración no incluye el tiempo de trabajo en cada parada, peajes ni eventuales congestiones.</div></section>
-</div><div class="footer">Fuente de los puntos: los enlaces entregados por el usuario. Resolución: API pública de Map Unshortener; rutas viales: OSRM/OpenStreetMap. Los servicios son externos y requieren conexión a Internet. Antes de salir, comprueba el orden y la ubicación exacta de cada parada en Google Maps.</div></main>
+</div><div class="footer">Fuente de los puntos: los enlaces entregados por el usuario. Resolución de enlaces pendientes: API pública de Map Unshortener; rutas viales: OSRM/OpenStreetMap. Los servicios son externos y requieren conexión a Internet. Antes de salir, comprueba el orden y la ubicación exacta de cada parada en Google Maps.</div></main>
 <script>
 'use strict';
 const data = [
-  {id:'inicio',title:'Inicio y término',short:'https://maps.app.goo.gl/63HyyjsohfSLdMej8'},
-  {id:'p1',title:'Punto 1',short:'https://maps.app.goo.gl/tJ4QDT12gwpV4nuj9'},
-  {id:'p2',title:'Punto 2',short:'https://maps.app.goo.gl/ZrZKAvzjaRXaKWhs7'},
-  {id:'p3',title:'Punto 3',short:'https://maps.app.goo.gl/5CkFfgCEEtGF4K2Q7'},
-  {id:'p4',title:'Punto 4',short:'https://maps.app.goo.gl/MpxnXpFubVcKQhSn7'},
-  {id:'p5',title:'Punto 5',short:'https://maps.app.goo.gl/gsgB5MtvFTHCJF9U9'},
-  {id:'cruce',title:'21 de Mayo con Domeyko',name:'Intersección 21 de Mayo / Domeyko, Santa Cruz',short:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('21 de Mayo con Domeyko, Santa Cruz, Chile')}
+  {id:'inicio',title:'Inicio y término',short:'https://maps.app.goo.gl/63HyyjsohfSLdMej8',name:'Paredones',lat:-34.7734167,lon:-71.8222222},
+  {id:'p1',title:'Punto 1',short:'https://maps.app.goo.gl/tJ4QDT12gwpV4nuj9',name:'Super Mercado Israel',lat:-34.673369,lon:-71.309956},
+  {id:'p2',title:'Punto 2',short:'https://maps.app.goo.gl/ZrZKAvzjaRXaKWhs7',name:'Chomedahue',lat:-34.6568672,lon:-71.346161},
+  {id:'p3',title:'Punto 3',short:'https://maps.app.goo.gl/5CkFfgCEEtGF4K2Q7',name:'Santa Cruz · 9M82+M2J',lat:-34.6332835,lon:-71.3499869},
+  {id:'p4',title:'Punto 4',short:'https://maps.app.goo.gl/MpxnXpFubVcKQhSn7',name:'Santa Cruz · 9M4R+WWQ',lat:-34.6426659,lon:-71.3076248},
+  {id:'p5',title:'Punto 5',short:'https://maps.app.goo.gl/gsgB5MtvFTHCJF9U9',name:'El Peral',lat:-34.6866333,lon:-71.4755167},
+  {id:'cruce',title:'21 de Mayo con Domeyko',name:'Intersección 21 de Mayo / Domeyko, Santa Cruz',short:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('21 de Mayo con Domeyko, Santa Cruz, Chile'),lat:-34.6393001,lon:-71.3748131},
+  {id:'p6',title:'Punto 6',short:'https://maps.app.goo.gl/cMx6shu8w4ycFXp76',name:'El Crucero · JCP3+J49',lat:-34.3634717,lon:-71.5971383},
+  {id:'p7',title:'Punto 7',short:'https://maps.app.goo.gl/rskcwuxiwg3Us4Sz8',name:'El Crucero · J9RW+8M9',lat:-34.35921,lon:-71.6032483},
+  {id:'p8',title:'Punto 8',short:'https://maps.app.goo.gl/iQsYEByt5xH1Wm2x8',name:'Marchigüe · P92H+686',lat:-34.2994624,lon:-71.6217123},
+  {id:'p9',title:'Punto 9',short:'https://maps.app.goo.gl/LW2BZhmKEew9d4Ty6',name:'Marchigüe · P92H+F6G',lat:-34.298815,lon:-71.621905},
+  {id:'p10',title:'Punto 10',short:'https://maps.app.goo.gl/G1oVT6tWfpdVAcAr8',name:'Marchigüe · P93G+9VW',lat:-34.2964849,lon:-71.6227914},
+  {id:'p11',title:'Punto 11',short:'https://maps.app.goo.gl/KZJRJXofHyD89kns7',name:'Marchigüe · P947+PX6',lat:-34.2932317,lon:-71.6351167},
+  {id:'p12',title:'Punto 12',short:'https://maps.app.goo.gl/CKAzxEEoWbN6ARjz8',name:'El Crucero · JCP4+836',lat:-34.3642312,lon:-71.5948681},
+  {id:'p13',title:'Punto 13',short:'https://maps.app.goo.gl/EoLfy9QAM2F178RB8',name:'Yerbas Buenas · H9M2+89Q',lat:-34.4166633,lon:-71.6490333},
+  {id:'p14',title:'Punto 14',short:'https://maps.app.goo.gl/YTSZ7vDRUy42rm3y8',name:'Marchigüe · H89P+CQW',lat:-34.431386,lon:-71.6630676},
+  {id:'p15',title:'Punto 15',short:'https://maps.app.goo.gl/iyq9Dif2z7EZ9WVE6',name:'La Quebrada · G7FV+GG8',lat:-34.47623,lon:-71.706155},
+  {id:'p16',title:'Punto 16',short:'https://maps.app.goo.gl/WjkQxKj16wmaCvVy7',name:'Alcones · J73F+52M',lat:-34.397024,lon:-71.727446},
+  {id:'p17',title:'Punto 17',short:'https://maps.app.goo.gl/tvUjZ7RXCSqi4D7T7',name:'El Sauce · J7P6+PHR',lat:-34.363133,lon:-71.738598},
+  {id:'p18',title:'Punto 18',short:'https://maps.app.goo.gl/oR2qCkCotZcqkAxC8',name:'El Sauce · J7R6+2HM',lat:-34.359916,lon:-71.738592},
+  {id:'p19',title:'Punto 19',short:'https://maps.app.goo.gl/WCsSJBoU6rPrtWei6',name:'Marchigüe · M72M+6QC',lat:-34.349447,lon:-71.715603},
+  {id:'p20',title:'Punto 20',short:'https://maps.app.goo.gl/FSLXPWD1ed8o4hia8',name:'Marchigüe · M6W6+GJM',lat:-34.303674,lon:-71.788451},
+  {id:'p21',title:'Punto 21',short:'https://maps.app.goo.gl/kYihc1Bmym369w2M9',name:'Marchigüe · P656+2PC',lat:-34.292445,lon:-71.78825},
+  {id:'p22',title:'Punto 22',short:'https://maps.app.goo.gl/egqGWRvVipAKBptz9',name:'Marchigüe · M6X5+39H',lat:-34.302312,lon:-71.791538},
+  {id:'p23',title:'Punto 23',short:'https://maps.app.goo.gl/9CyaeUmHmBxwyBaf9',name:'Marchigüe · J93G+5P7',lat:-34.397079,lon:-71.623205},
+  {id:'p24',title:'Punto 24',short:'https://maps.app.goo.gl/P7G6DbungJXEaugBA',name:'Trinidad · JCCR+W6J',lat:-34.377669,lon:-71.559483},
+  {id:'p25',title:'Punto 25',short:'https://maps.app.goo.gl/QCo4Jw15A9wvLQM6A',name:'La Quebrada · G7FW+J5Q',lat:-34.475909,lon:-71.70454},
+  {id:'p26',title:'Punto 26',short:'https://maps.app.goo.gl/uxfGquVPtDNnPA6g7',name:'El Sauce · J7P6+JR6',lat:-34.363469,lon:-71.738008},
+  {id:'p27',title:'Punto 27',short:'https://maps.app.goo.gl/mHpxuNyjrtzBQ3Hw6',name:'Paredones · 65GH+J5X',lat:-34.7733948,lon:-71.8220391}
 ];
 const $ = s => document.querySelector(s);
 let markers = [], leafletMap = null;
 const htmlEscape = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function updateStops(){
- $('#stops').innerHTML = data.map((p,i)=>`<div class="stop"><div class="dot">${i===0?'A':i}</div><div><strong>${htmlEscape(p.name||p.title)}</strong><small>${i===0?'Origen y retorno':i===6?'Cruce de calles · Santa Cruz':p.short.replace('https://','')}</small><a href="${p.short}" target="_blank" rel="noopener noreferrer">Ver ubicación original ↗</a><div><span class="status ${p.lat!==undefined?'ok':p.error?'err':''}">${p.lat!==undefined?'Ubicación identificada':p.error||'Sin comprobar'}</span></div></div></div>`).join('');
- $('#count').textContent = data.filter(p=>p.lat!==undefined).length+'/7';
+ $('#stops').innerHTML = data.map((p,i)=>`<div class="stop"><div class="dot">${i===0?'A':i}</div><div><strong>${htmlEscape(p.name||p.title)}</strong><small>${i===0?'Origen y retorno':p.id==='cruce'?'Cruce de calles · Santa Cruz':p.short.replace('https://','')}</small><a href="${p.short}" target="_blank" rel="noopener noreferrer">Ver ubicación original ↗</a><div><span class="status ${p.lat!==undefined?'ok':p.error?'err':''}">${p.lat!==undefined?'Ubicación identificada':p.error||'Sin comprobar'}</span></div></div></div>`).join('');
+ $('#count').textContent = data.filter(p=>p.lat!==undefined).length+'/'+data.length;
 }
 function progress(s,cls=''){const e=$('#progress');e.textContent=s;e.className=cls;}
 async function getJSON(url,timeout=15500){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:'no-store',headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(t);}}
@@ -97,15 +119,77 @@ async function getMatrix(points){
   return {distance:r.distances,duration:r.durations,real:true};
  }catch(e){return {distance:points.map(a=>points.map(b=>hav(a,b))),real:false};}
 }
+// Para recorridos grandes, probar distintos inicios y mejorar el orden por inversiones.
+function optimizeLarge(matrix){
+ const n=matrix.length;
+ function distance(order){
+  let sum=0;
+  for(let i=1;i<order.length;i++)sum+=matrix[order[i-1]][order[i]];
+  return sum;
+ }
+ let best={order:[],distance:Infinity};
+ for(let start=1;start<n;start++){
+  const left=new Set(Array.from({length:n-1},(_,i)=>i+1));
+  let order=[0,start];left.delete(start);
+  while(left.size){
+   const last=order.at(-1);
+   let next;
+   for(const j of left)if(next===undefined||matrix[last][j]<matrix[last][next])next=j;
+   order.push(next);left.delete(next);
+  }
+  order.push(0);
+  let cost=distance(order);
+  for(let pass=0;pass<10;pass++){
+   let improved=false;
+   for(let a=1;a<n-1;a++)for(let b=a+1;b<n;b++){
+    // Las distancias viales pueden variar según el sentido de circulación.
+    const candidate=order.slice(0,a).concat(order.slice(a,b+1).reverse(),order.slice(b+1));
+    const value=distance(candidate);
+    if(value+0.01<cost){order=candidate;cost=value;improved=true;}
+   }
+   if(!improved)break;
+  }
+  if(cost<best.distance)best={order,distance:cost};
+ }
+ return best;
+}
 function optimize(matrix){
+ if(matrix.length>10)return optimizeLarge(matrix);
  const n=matrix.length,others=Array.from({length:n-1},(_,i)=>i+1);
  let best=Infinity,bestOrder=[];
  function dfs(path,unused,cost){if(cost>=best)return;if(!unused.length){const total=cost+matrix[path.at(-1)][0];if(total<best){best=total;bestOrder=[0,...path.slice(1),0];}return;}
    for(let j=0;j<unused.length;j++){const next=unused[j];dfs([...path,next],unused.filter((_,k)=>k!==j),cost+matrix[path.at(-1)][next]);}}
  dfs([0],others,0);return {order:bestOrder,distance:best};
 }
-function googleLink(ordered){const o=ordered[0],mid=ordered.slice(1,-1);const q=new URLSearchParams({api:'1',origin:`${o.lat},${o.lon}`,destination:`${o.lat},${o.lon}`,waypoints:mid.map(p=>`${p.lat},${p.lon}`).join('|'),travelmode:'driving'});return 'https://www.google.com/maps/dir/?'+q.toString();}
-function googlePath(ordered){return 'https://www.google.com/maps/dir/'+ordered.map(p=>encodeURIComponent(p.lat+','+p.lon)).join('/')+'/';}
+function googleLink(ordered){
+ const coord=p=>p.lat+','+p.lon;
+ const q=new URLSearchParams({api:'1',origin:coord(ordered[0]),destination:coord(ordered.at(-1)),travelmode:'driving'});
+ if(ordered.length>2)q.set('waypoints',ordered.slice(1,-1).map(coord).join('|'));
+ return 'https://www.google.com/maps/dir/?'+q.toString();
+}
+function googleDirections(ordered){
+ // Google Maps permite 3 paradas intermedias en navegador móvil y 9 en escritorio.
+ const step=window.matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)?4:10;
+ const links=[];
+ for(let i=0;i<ordered.length-1;i+=step)links.push(googleLink(ordered.slice(i,i+step+1)));
+ const maps=$('#mapsBtn');
+ maps.style.display='inline-flex';maps.href=links[0];
+ maps.title='Abrir en Google Maps'+(links.length>1?' · Tramo 1 de '+links.length:'');
+ if(links.length>1){
+  const note=$('#notice');
+  note.append(document.createElement('br'),'Google Maps por tramos · ');
+  links.forEach((href,i)=>{
+   const link=document.createElement('a');
+   link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+   link.style.color='var(--green)';
+   link.textContent='Tramo '+(i+1);
+   link.title='Desde '+(ordered[i*step].name||ordered[i*step].title)+' hasta '+(ordered[Math.min((i+1)*step,ordered.length-1)].name||ordered[Math.min((i+1)*step,ordered.length-1)].title);
+   if(i)note.append(' · ');
+   note.append(link);
+  });
+ }
+ return maps;
+}
 async function showMap(ordered){
  if(!window.L){$('#map').innerHTML='<div class="placeholder">No se pudo cargar el mapa. La lista y el enlace de Google Maps siguen disponibles.</div>';return;}
  if(leafletMap){leafletMap.remove();leafletMap=null;}
@@ -127,17 +211,17 @@ async function buildRoute(){const valid=data.filter(x=>Number.isFinite(x.lat)&&N
  const unresolved=data.filter(p=>!Number.isFinite(p.lat));
  $('#notice').textContent=(m.real?'Distancias viales estimadas con datos OSRM/OpenStreetMap.':'* Distancias en línea recta, NO equivalen a kilómetros por carretera. No hay estimación fiable de conducción.')+' El tiempo no incluye visitas, peajes ni congestión.'+(unresolved.length?' Atención: faltan '+unresolved.map(p=>p.title).join(', ')+'. La ruta mostrada es parcial.':'')+(data.some(p=>p.approx)?' El punto 21 de Mayo/Domeyko requiere comprobación del cruce exacto.':'');
  $('#routeOrder').innerHTML='<h3 style="font-size:16px;margin:0 0 10px">Orden calculado'+(unresolved.length?' (parcial)':'')+'</h3><ol class="orderList">'+ordered.slice(0,-1).map((p,i)=>'<li><strong>'+htmlEscape(i===0?'SALIDA · '+(p.name||p.title):p.name||p.title)+'</strong><span>'+((i===0)?'Inicio':m.real?((m.distance[r.order[i-1]][r.order[i]]/1000).toFixed(1)+' km desde la parada anterior'):'Ubicación confirmada')+'</span></li>').join('')+'<li><strong>REGRESO · '+htmlEscape(ordered[0].name||ordered[0].title)+'</strong><span>Se regresa al punto de origen</span></li></ol>';
- const maps=$('#mapsBtn');maps.style.display='inline-flex';maps.href=googleLink(ordered);maps.title='Ruta en Google Maps. Revisa que todas las paradas aparezcan antes de iniciar.';
+ const maps=googleDirections(ordered);
  if(unresolved.length){maps.textContent='Abrir ruta parcial ↗';progress('Faltan '+unresolved.length+' ubicaciones: recorrido parcial generado.','warn');}
  else {maps.textContent='Abrir en Google Maps ↗';progress('Ruta calculada con '+valid.length+' lugares y regreso al origen.','oktxt');}
  await showMap(ordered);
 }
-async function run(){const b=$('#resolveBtn');b.disabled=true;data.forEach(p=>{delete p.lat;delete p.lon;delete p.error;if(p.id!=='cruce')delete p.name;});
- updateStops();progress('Resolviendo los enlaces de Google Maps…');$('#mapsBtn').style.display='none';
- const tasks=data.map(async p=>{try{const c=p.id==='cruce'?await resolveCross():await resolveShort(p);p.lat=c.lat;p.lon=c.lon;p.name=c.name||p.name||p.title;p.approx=!!c.approx;}catch(e){p.error='Sin resolver';}finally{updateStops();progress('Identificados '+data.filter(p=>p.lat!==undefined).length+' de '+data.length+' lugares…');}});
- await Promise.all(tasks);await buildRoute();b.disabled=false;
+async function run(){const b=$('#resolveBtn');b.disabled=true;const pending=data.filter(p=>!Number.isFinite(p.lat)||!Number.isFinite(p.lon));
+ updateStops();progress(pending.length?'Resolviendo los enlaces de Google Maps…':'Calculando ruta…');$('#mapsBtn').style.display='none';
+ const tasks=pending.map(async p=>{try{const c=p.id==='cruce'?await resolveCross():await resolveShort(p);p.lat=c.lat;p.lon=c.lon;p.name=c.name||p.name||p.title;p.approx=!!c.approx;}catch(e){p.error='Sin resolver';}finally{updateStops();progress('Identificados '+data.filter(p=>p.lat!==undefined).length+' de '+data.length+' lugares…');}});
+ try{await Promise.all(tasks);await buildRoute();}finally{b.disabled=false;}
 }
-$('#resolveBtn').addEventListener('click',run);$('#printBtn').addEventListener('click',()=>window.print());updateStops();run();
+$('#resolveBtn').addEventListener('click',run);$('#printBtn').addEventListener('click',()=>window.print());updateStops();document.addEventListener('DOMContentLoaded',run,{once:true});
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </body></html>
